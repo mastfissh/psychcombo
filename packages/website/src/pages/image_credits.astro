@@ -1,10 +1,10 @@
 ---
 import BaseLayout from "@src/layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
-const pageTitle = "Combos";
+const pageTitle = "Image Credits";
 const psychs = await getCollection("psychoactives");
 const psychsWithCaption = psychs.filter(
-  (item) => item.data && item.data.image_caption
+  (item) => item.data && item.data.image_caption && !item.data.structure?.replaces_image
 );
 ---
 
@@ -12,6 +12,7 @@ const psychsWithCaption = psychs.filter(
   pageTitle={pageTitle}
   metaDescription={"Psychoactive Combination Safety Matrix. This is a resource for harm reduction to learn about safety risks of combining drugs, substances, entheogens and other psychoactives"}
 >
+  <h1 class="text-xl font-bold mb-4">Image Credits</h1>
   {
     psychsWithCaption.map((item) => (
       <Fragment key={item}><div>{item.data.image_caption}</div></Fragment>

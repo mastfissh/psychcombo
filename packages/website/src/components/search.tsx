@@ -12,11 +12,11 @@ interface Entry {
 }
 
 function displayname(entry: Entry, q: string): string | undefined {
-  if (entry.title.toLowerCase().search(q) != -1) {
+  if (entry.title.toLowerCase().includes(q)) {
     return entry.title;
   } else {
     for (let word of (entry["terms"] as string).split(",")) {
-      if (word.toLowerCase().search(q) != -1) {
+      if (word.toLowerCase().includes(q)) {
         return entry.title + ` (${word})`;
       }
     }
@@ -46,7 +46,7 @@ function search(data: Entry[], query: string, limit: number): SearchDatum[] {
         .concat(datum.aka || [])
         .join(",");
       let q = q1;
-      if ((datum as any).terms.toLowerCase().search(q) != -1) {
+      if ((datum as any).terms.toLowerCase().includes(q)) {
         (datum as any)["url"] = "/psychoactives/" + datum.slug + "/";
         (datum as any)["displayname"] = displayname(datum, q);
         out.push(datum as SearchDatum);
@@ -65,7 +65,7 @@ function search(data: Entry[], query: string, limit: number): SearchDatum[] {
         return out;
       }
       let singles: SearchDatum[] = JSON.parse(JSON.stringify(out));
-      if ((datum as any).terms.toLowerCase().search(q) != -1) {
+      if ((datum as any).terms.toLowerCase().includes(q)) {
         for (let existing of singles) {
           if (existing.slug != datum.slug) {
             let combined: SearchDatum = JSON.parse(JSON.stringify(existing));
@@ -146,7 +146,9 @@ export default class Search extends Component<SearchProps, SearchState> {
               </div>
             )}
             {value != "" && (
-              <div
+              <button
+                type="button"
+                aria-label="Clear search"
                 onClick={this.clearInput}
                 class="absolute inset-y-0 left-0 flex items-center pl-3 "
               >
@@ -157,6 +159,7 @@ export default class Search extends Component<SearchProps, SearchState> {
                   viewBox="0 0 24 24"
                   stroke-width="1.5"
                   stroke="currentColor"
+                  aria-hidden="true"
                 >
                   <path
                     stroke-linecap="round"
@@ -164,25 +167,25 @@ export default class Search extends Component<SearchProps, SearchState> {
                     d="M6 18L18 6M6 6l12 12"
                   />
                 </svg>
-              </div>
+              </button>
             )}
             <input
               value={value}
               onInput={this.onInput}
               type="search"
               id="search"
-              class="block w-full p-4 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-700 focus:ring-blue-500 focus:border-blue-500  border-gray-600 placeholder-gray-400 text-white focus:ring-blue-500 focus:border-blue-500"
+              class="block w-full py-3 pr-4 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-700 focus:ring-blue-500 focus:border-blue-500  border-gray-600 placeholder-gray-400 text-white focus:ring-blue-500 focus:border-blue-500"
               placeholder="Search"
               required
             />
           </div>
         </form>
-        <ul class="absolute z-10 block rounded-lg bg-gray-100 text-gray-100 mt-6">
+        <ul class="absolute z-40 block w-full rounded-lg bg-gray-100 mt-2 shadow-lg empty:hidden dark:bg-slate-800">
           {psychs.map((item) => (
             <Fragment key={item.url}>
               <li class="p-1">
                 <a
-                  class="font-medium text-black underline hover:no-underline"
+                  class="font-medium text-black underline hover:no-underline dark:text-slate-100"
                   href={item.url}
                 >
                   {item.displayname}

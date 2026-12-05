@@ -6,15 +6,9 @@
     "orientation": "default",
     "icon": "./assets/images/splash_icon.png",
     "scheme": "psychcombo",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash_icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "userInterfaceStyle": "light",
+      "userInterfaceStyle": "automatic",
       "supportsTablet": true,
       "bundleIdentifier": "com.mastfish.psychcombo",
       "infoPlist": {
@@ -22,7 +16,7 @@
       }
     },
     "android": {
-      "userInterfaceStyle": "light",
+      "userInterfaceStyle": "automatic",
       "package": "com.mastfish.psychcombo",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/splash_icon.png",
@@ -44,7 +38,7 @@
             "usesCleartextTraffic": false
           },
           "ios": {
-            "deploymentTarget": "15.1"
+            "deploymentTarget": "16.4"
           }
         }
       ],

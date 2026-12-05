@@ -1,33 +1,42 @@
 ---
-const { title, data } = Astro.props;
-let id = Math.random().toString(36).slice(2);
-declare global {
-  interface Window {
-    drawChart: any;
-  }
-}
+const { label, data } = Astro.props;
 ---
 
-<span class={!title && "hidden"}>
-  <div
-    class="block rounded-lg my-6 bg-slate-100 p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] max-w-2xl mx-auto"
-  >
-    <h2>{title}</h2>
-    <canvas id={id}></canvas>
-  </div>
-</span>
-<script is:inline define:vars={{ data, id }}>
-  window.addEventListener("load", () => {
-    window.drawChart(id, data);
-  });
-</script>
+<div
+  class="block rounded-lg my-6 bg-slate-100 dark:bg-slate-800 p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] max-w-2xl mx-auto"
+>
+  <canvas
+    class="text-gray-700 dark:text-slate-300"
+    role="img"
+    aria-label={`${label} chart`}
+    data-duration-chart={JSON.stringify(data)}
+  ></canvas>
+</div>
 <script>
   import Chart from "chart.js/auto";
   import { DateTime, Duration } from "luxon";
   import "chartjs-adapter-luxon";
-  window.drawChart = function (targetId: string, duration_chart: { onset: string; coming_up: string; plateau: string; coming_down: string; }) {
+
+  document.addEventListener("astro:page-load", () => {
+    for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-duration-chart]")) {
+      if (!Chart.getChart(canvas)) {
+        drawChart(canvas, JSON.parse(canvas.dataset.durationChart!));
+      }
+    }
+  });
+
+  document.addEventListener("theme-change", () => {
+    for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-duration-chart]")) {
+      const chart = Chart.getChart(canvas);
+      if (chart) {
+        chart.options.scales!.x!.ticks!.color = getComputedStyle(canvas).color;
+        chart.update();
+      }
+    }
+  });
+
+  function drawChart(ctx: HTMLCanvasElement, duration_chart: { onset: string; coming_up: string; plateau: string; coming_down: string; }) {
     const now = DateTime.fromISO("12:00");
-    const ctx: any = document.getElementById(targetId);
     let onset = Duration.fromISO("PT" + duration_chart.onset.toUpperCase());
     let coming_up = Duration.fromISO(
       "PT" + duration_chart.coming_up.toUpperCase()
@@ -96,6 +105,7 @@ declare global {
               display: false,
             },
             ticks: {
+              color: getComputedStyle(ctx).color,
               callback: function (val: number) {
                 return x_label(val);
               },
@@ -113,5 +123,5 @@ declare global {
         },
       },
     });
-  };
+  }
 </script>
