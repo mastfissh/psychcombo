@@ -4,7 +4,7 @@ import BaseLayout from "@src/layouts/BaseLayout.astro";
 import { linkify } from "shared";
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-const pageTitle = "Psychs";
+const pageTitle = "Psychoactives";
 const unsorted_substances = await getCollection("psychoactives");
 let idx = {};
 for (let sub of unsorted_substances) {
