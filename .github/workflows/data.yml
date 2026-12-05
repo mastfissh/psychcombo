@@ -28,3 +28,7 @@ jobs:
       run: |
         npm run ratings --workspace website -- write
         git diff --exit-code -- packages/website/public/risks.json
+    - name: Check the app's data matches the website
+      run: |
+        npm run app-data --workspace website
+        git diff --exit-code -- packages/shared

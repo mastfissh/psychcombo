@@ -7,7 +7,7 @@ import { confidence, linkify, pair_key, risk } from "shared";
 import { getCollection } from "astro:content";
 import RiskKey from "@src/components/risk_key.astro";
 import { card_structure } from "@src/structures";
-const pageTitle = "Combos";
+const pageTitle = "Psychoactive Combination Matrix";
 const substances = await getCollection("psychoactives");
 
 let preact_data = {};
@@ -32,8 +32,8 @@ for (let i = 0; i < ordering.length; i++) {
     let pair = [ordering[i], ordering[j]];
     let r = risk(pair, data);
     let low = confidence(pair, data) === "Low confidence";
-    if (r !== "unknown" || low) {
-      ratings.push(`${pair_key(pair)}:${r === "unknown" ? "" : r}${low ? "!" : ""}`);
+    if (r !== "unknown") {
+      ratings.push(`${pair_key(pair)}:${r}${low ? "!" : ""}`);
     }
   }
 }

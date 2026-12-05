@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { confidence, linkify, pair_key, risk } from "../index";
+import { CONFIDENCE_INFO, confidence, linkify, pair_key, risk, RISK_CODES, RISK_INFO } from "../index";
 
-const risks = JSON.parse(readFileSync(new URL("../../website/public/risks.json", import.meta.url), "utf8"));
-const slugs: string[] = risks.drugs.map(linkify);
-const RISK_LEVELS = ["SR", "GR", "MR", "LRS", "LRD", "LRNS"];
-const CONFIDENCE_LEVELS = ["High confidence", "Medium confidence", "Low confidence"];
+const load = (file: string) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"));
 
-function allPairs(): [string, string][] {
+const risks = load("risks.json");
+const psychoactives: { slug: string }[] = load("psychoactives.json");
+const combos: { slug: string }[] = load("combos.json");
+const slugs = psychoactives.map((p) => p.slug);
+
+function appPairs(): [string, string][] {
   const out: [string, string][] = [];
   for (let i = 0; i < slugs.length; i++) {
     for (let j = i + 1; j < slugs.length; j++) out.push([slugs[i], slugs[j]]);
@@ -36,7 +38,7 @@ function conflicts(levelsKey: string): string[] {
 
 describe("rating lookup", () => {
   test("gives the same rating whichever order a pair is in", () => {
-    const mismatched = allPairs().filter(
+    const mismatched = appPairs().filter(
       ([a, b]) => risk([a, b], risks) !== risk([b, a], risks) || confidence([a, b], risks) !== confidence([b, a], risks),
     );
     assert.deepEqual(mismatched, []);
@@ -55,21 +57,23 @@ describe("rating lookup", () => {
   test("reports an unrated pair as unknown", () => {
     assert.equal(risk(["alcohol", "not-a-substance"], risks), "unknown");
     assert.equal(confidence(["alcohol", "not-a-substance"], risks), "unknown");
+    assert.ok(RISK_INFO.unknown);
   });
 
-  test("resolves every pair to a known risk level or unknown", () => {
-    const shown = new Set<string>([...RISK_LEVELS, "unknown"]);
-    assert.deepEqual(allPairs().filter((pair) => !shown.has(risk(pair, risks))), []);
+  test("resolves every app pair to a risk the app can display", () => {
+    const shown = new Set<string>([...RISK_CODES, "unknown"]);
+    const bad = appPairs().filter((pair) => !shown.has(risk(pair, risks)) || !RISK_INFO[risk(pair, risks)]);
+    assert.deepEqual(bad, []);
   });
 });
 
 describe("shipped ratings", () => {
-  test("uses only known risk levels", () => {
-    assert.deepEqual(risks.risk_levels.filter((l: string) => !RISK_LEVELS.includes(l)), []);
+  test("uses only risk levels the app knows", () => {
+    assert.deepEqual(risks.risk_levels.filter((l: string) => !RISK_INFO[l]), []);
   });
 
-  test("uses only known confidence levels", () => {
-    assert.deepEqual(risks.conf_levels.filter((l: string) => !CONFIDENCE_LEVELS.includes(l)), []);
+  test("uses only confidence levels the app knows", () => {
+    assert.deepEqual(risks.conf_levels.filter((l: string) => !CONFIDENCE_INFO[l]), []);
   });
 
   test("never gives a pair two different risk ratings", () => {
@@ -118,7 +122,25 @@ describe("author's ratings", () => {
   });
 
   test("gives no confidence to a pair without a risk rating", () => {
-    const bad = allPairs().filter((pair) => risk(pair, risks) === "unknown" && confidence(pair, risks) !== "unknown");
+    const bad = appPairs().filter((pair) => risk(pair, risks) === "unknown" && confidence(pair, risks) !== "unknown");
+    assert.deepEqual(bad, []);
+  });
+});
+
+describe("app data", () => {
+  test("has a substance for every rated drug and a rated drug for every substance", () => {
+    const drugs = risks.drugs.map(linkify).sort();
+    assert.deepEqual([...slugs].sort(), drugs);
+  });
+
+  test("names combo pages after two known substances in sorted order", () => {
+    const known = new Set(slugs);
+    const bad = combos
+      .map((c) => c.slug)
+      .filter((slug) => {
+        const parts = slug.split("_");
+        return parts.length !== 2 || !parts.every((p) => known.has(p)) || pair_key(parts) !== slug;
+      });
     assert.deepEqual(bad, []);
   });
 });
