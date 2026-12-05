@@ -7,31 +7,36 @@ export function combo(list: Iterable<unknown> | null | undefined) {
   return subs.join(" + ");
 }
 
+export function pair_key(list: Iterable<unknown>) {
+  let slugs = [...new Set([...list].map((s) => linkify(String(s))))];
+  return slugs.filter((s) => s !== "").sort().join("_");
+}
+
 export function risk(list: any, data: { [x: string]: any }) {
-  let canon = combo(list);
+  let canon = pair_key(list);
   for (let risk of data["risk_levels"]) {
     for (let candidate of data[risk]) {
-      if (linkify(combo(candidate)) === linkify(canon)) {
+      if (pair_key(candidate) === canon) {
         return risk;
       }
     }
   }
-  if (!("" + canon).includes("+")) {
+  if (!canon.includes("_")) {
     return "na";
   }
   return "unknown";
 }
 
 export function confidence(list: any, data: { [x: string]: any }) {
-  let canon = combo(list);
+  let canon = pair_key(list);
   for (let conf of data["conf_levels"]) {
     for (let candidate of data[conf]) {
-      if (linkify(combo(candidate)) === linkify(canon)) {
+      if (pair_key(candidate) === canon) {
         return conf;
       }
     }
   }
-  if (!("" + canon).includes("+")) {
+  if (!canon.includes("_")) {
     return "na";
   }
   return "unknown";
